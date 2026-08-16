@@ -1,0 +1,31 @@
+EventId,EventTemplate
+E1,Setting up storage: nsid=<*>;bpid=<*>;lv=<*>;nsInfo=lv=<*>;cid=<*>;nsid=<*>;c=<*>;bpid=<*>;dnuuid=<*>
+E2,dfs.datanode.directoryscan.throttle.limit.ms.per.sec set to value below <*> ms/sec. Assuming default value of <*>
+E3,"Successfully sent block report <*>, containing <*> storage report(s), of which we sent <*>. The reports had <*> total blocks and used <*> RPC(s). This took <*> msec to generate and <*> msecs for RPC and NN processing. Got back one command: <*>."
+E4,"src: /<*>, dest: /<*>, bytes: <*>, op: <*>, cliID: <*>, offset: <*>, srvID: <*>, blockid: <*>, duration: <*>"
+E5,Scheduling <*> file <*> for deletion
+E6,Deleted <*> <*> file <*>
+E7,Registering class <*> for class <*>
+E8,The Auxilurary Service named <*> in the configuration is for class org.apache.hadoop.mapred.ShuffleHandler which has a name of <*>. Because these are not the same tools trying to send ServiceData and read Service Meta Data may have issues unless the refer to the name in the config.
+E9,USER=<*> IP=<*> OPERATION=<*> TARGET=<*> RESULT=<*> APPID=<*> CONTAINERID=<*>
+E10,Resource <*> transitioned from <*> to <*>
+E11,Writing credentials to the nmPrivate file <*>. Credentials <*>
+E12,Copying from <*> to <*>
+E13,"launchContainer: [nice, -n, <*>, bash, <*>]"
+E14,Path <*> should be specified as a URI in configuration files. Please update hdfs configuration.
+E15,"BLOCK* registerDatanode: from DatanodeRegistration(<*>, datanodeUuid=<*>, infoPort=<*>, infoSecurePort=<*>, ipcPort=<*>, storageInfo=lv=<*>;cid=<*>;nsid=<*>;c=<*>) storage <*>"
+E16,"BLOCK* processReport <*>: from storage <*> node DatanodeRegistration(<*>, datanodeUuid=<*>, infoPort=<*>, infoSecurePort=<*>, ipcPort=<*>, storageInfo=lv=<*>;cid=<*>;nsid=<*>;c=<*>), blocks: <*>, hasStaleStorage: <*>, processing time: <*> msecs"
+E17,Number of transactions: <*> Total time for transactions(ms): <*> Number of transactions batched in Syncs: <*> Number of syncs: <*> SyncTimes(ms): <*>
+E18,"BLOCK* allocate <*>{UCState=<*>, truncateBlock=<*>, primaryNodeIndex=<*>, replicas=<*>} for <*>"
+E19,BLOCK* addStoredBlock: blockMap updated: <*> is added to <*> size <*>
+E20,"NodeManager from node <*>(cmPort: <*> httpPort: <*>) registered with capability: <memory:<*>, vCores:<*>, assigned nodeId <*>"
+E21,"Assigned container <*> of capacity <memory:<*>, vCores:<*> on host <*>, which has <*> containers, <memory:<*>, vCores:<*> used and <memory:<*>, vCores:<*> available after allocation"
+E22,"assignedContainer application attempt=<*> container=Container: [ContainerId: <*>, NodeId: <*>, NodeHttpAddress: <*>, Resource: <memory:<*>, vCores:<*>, Priority: <*>, Token: null, ] queue=default: capacity=<*>, absoluteCapacity=<*>, usedResources=<memory:<*>, vCores:<*>, usedCapacity=<*>, absoluteUsedCapacity=<*>, numApps=<*>, numContainers=<*> clusterResource=<memory:<*>, vCores:<*> type=<*> requestedPartition="
+E23,"Re-sorting assigned queue: root.default stats: default: capacity=<*>, absoluteCapacity=<*>, usedResources=<memory:<*>, vCores:<*>, usedCapacity=<*>, absoluteUsedCapacity=<*>, numApps=<*>, numContainers=<*>"
+E24,"Released container <*> of capacity <memory:<*>, vCores:<*> on host <*>, which currently has <*> containers, <memory:<*>, vCores:<*> used and <memory:<*>, vCores:<*> available, release resources=<*>"
+E25,"completedContainer container=Container: [ContainerId: <*>, NodeId: <*>, NodeHttpAddress: <*>, Resource: <memory:<*>, vCores:<*>, Priority: <*>, Token: Token { kind: ContainerToken, service: <*> }, ] queue=default: capacity=<*>, absoluteCapacity=<*>, usedResources=<memory:<*>, vCores:<*>, usedCapacity=<*>, absoluteUsedCapacity=<*>, numApps=<*>, numContainers=<*> cluster=<memory:<*>, vCores:<*>"
+E26,"Re-sorting completed queue: root.default stats: default: capacity=<*>, absoluteCapacity=<*>, usedResources=<memory:<*>, vCores:<*>, usedCapacity=<*>, absoluteUsedCapacity=<*>, numApps=<*>, numContainers=<*>"
+E27,"Application attempt <*> released container <*> on node: host: <*> #containers=<*> available=<memory:<*>, vCores:<*> used=<memory:<*>, vCores:<*> with event: <*>"
+E28,<*> is accessing unchecked http://<*> which is the app master GUI of <*> owned by <*>
+E29,"NodeManager configured with <*> physical memory allocated to containers, which is more than <*> of the total physical memory available (<*>). Thrashing might happen."
+E30,Memory usage of ProcessTree <*> for container-id <*>: <*> MB of <*> physical memory used; <*> GB of <*> virtual memory used

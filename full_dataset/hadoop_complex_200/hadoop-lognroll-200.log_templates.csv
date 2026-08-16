@@ -1,0 +1,31 @@
+EventId,EventTemplate,Occurrences
+E2,Memory usage of ProcessTree <*> for container-id <*>: <*> of <*> physical memory used; <*> of <*> virtual memory used,7
+E6,"Assigned container <*> of capacity <memory:<*>, vCores:<*>> on host <*>, which has <*> containers, <memory:<*>, vCores:<*>> used and <memory:<*>, vCores:<*>> available after allocation",7
+E8,"Released container <*> of capacity <memory:<*>, vCores:<*>> on host <*>, which currently has <*> containers, <memory:<*>, vCores:<*>> used and <memory:<*>, vCores:<*>> available, release resources=<*>",7
+E9,"Application attempt <*> released container <*> on node: host: <*>:<*> #containers=<*> available=<memory:<*>, vCores:<*>> used=<memory:<*>, vCores:<*>> with event: <*>",7
+E19,USER=<*> IP=<*> OPERATION=<*> TARGET=<*> RESULT=<*> APPID=<*> CONTAINERID=<*>,7
+E25,"assignedContainer application attempt=<*> container=Container: [ContainerId: <*>, NodeId: <*>:<*>, NodeHttpAddress: <*>:<*>, Resource: <memory:<*>, vCores:<*>>, Priority: <*>, Token: null, ] queue=default: capacity=<*>, absoluteCapacity=<*>, usedResources=<memory:<*>, vCores:<*>>, usedCapacity=<*>, absoluteUsedCapacity=<*>, numApps=<*>, numContainers=<*> clusterResource=<memory:<*>, vCores:<*>> type=<*> requestedPartition=",7
+E28,"completedContainer container=Container: [ContainerId: <*>, NodeId: <*>:<*>, NodeHttpAddress: <*>:<*>, Resource: <memory:<*>, vCores:<*>>, Priority: <*>, Token: Token { kind: ContainerToken, service: <*>:<*> }, ] queue=default: capacity=<*>, absoluteCapacity=<*>, usedResources=<memory:<*>, vCores:<*>>, usedCapacity=<*>, absoluteUsedCapacity=<*>, numApps=<*>, numContainers=<*> cluster=<memory:<*>, vCores:<*>>",7
+E29,"Re-sorting completed queue: root.default stats: default: capacity=<*>, absoluteCapacity=<*>, usedResources=<memory:<*>, vCores:<*>>, usedCapacity=<*>, absoluteUsedCapacity=<*>, numApps=<*>, numContainers=<*>",7
+E30,"Re-sorting assigned queue: root.default stats: default: capacity=<*>, absoluteCapacity=<*>, usedResources=<memory:<*>, vCores:<*>>, usedCapacity=<*>, absoluteUsedCapacity=<*>, numApps=<*>, numContainers=<*>",7
+E32,Resource <*> transitioned from <*> to <*>,6
+E33,Writing credentials to the nmPrivate file <*> Credentials list<*>,6
+E37,"launchContainer: [nice, -n, <*>, bash, <*>]",6
+E39,Scheduling <*> file <*> for deletion,6
+E40,<*> is accessing unchecked <*> which is the app master GUI of <*> owned by <*>,6
+E51,Deleted <*> <*> file <*>,6
+E54,Copying from <*> to <*>,7
+E78,"BLOCK* allocate <*>{UCState=<*>, truncateBlock=<*>, primaryNodeIndex=<*>, replicas=<*>} for <*>",7
+E92,Registering class <*> for class <*>,6
+E122,"Successfully sent block report <*>, containing <*> storage report(s), of which we sent <*>. The reports had <*> total blocks and used <*> RPC(s). This took <*> msec to generate and <*> msecs for RPC and NN processing. Got back one command: FinalizeCommand/5.",7
+E163,"NodeManager from node <*>(cmPort: <*> httpPort: <*>) registered with capability: <memory:<*>, vCores:<*>>, assigned nodeId <*>:<*>",7
+E170,Number of transactions: <*> Total time for transactions(ms): <*> Number of transactions batched in Syncs: <*> Number of syncs: <*> SyncTimes(ms): <*>,6
+E195,"BLOCK* processReport <*>: from storage <*> node DatanodeRegistration(<*>:<*>, datanodeUuid=<*>, infoPort=<*>, infoSecurePort=<*>, ipcPort=<*>, storageInfo=lv=<*>;cid=<*>;nsid=<*>;c=<*>), blocks: <*>, hasStaleStorage: <*>, processing time: <*> msecs",7
+E219,Setting up storage: nsid=<*>;bpid=<*>;lv=<*>;nsInfo=lv=<*>;cid=<*>;nsid=<*>;c=<*>;bpid=<*>;dnuuid=<*>,7
+E222,"src: /<*>:<*>, dest: /<*>:<*>, bytes: <*>, op: <*>, cliID: <*>, offset: <*>, srvID: <*>, blockid: <*>:<*>, duration: <*>",7
+E241,BLOCK* addStoredBlock: blockMap updated: <*>:<*> is added to <*> size <*>,7
+E267,Path <*> should be specified as a URI in configuration files. Please update hdfs configuration.,6
+E284,"NodeManager configured with <*> physical memory allocated to containers, which is more than <*> of the total physical memory available (<*>). Thrashing might happen.",7
+E326,The Auxilurary Service named <*> in the configuration is for class org.apache.hadoop.mapred.ShuffleHandler which has a name of <*>. Because these are not the same tools trying to send ServiceData and read Service Meta Data may have issues unless the refer to the name in the config.,7
+E327,"BLOCK* registerDatanode: from DatanodeRegistration(<*>:<*>, datanodeUuid=<*>, infoPort=<*>, infoSecurePort=<*>, ipcPort=<*>, storageInfo=lv=<*>;cid=<*>;nsid=<*>;c=<*>) storage <*>",7
+E332,dfs.datanode.directoryscan.throttle.limit.ms.per.sec set to value below <*> ms/sec. Assuming default value of <*>,6
