@@ -15,6 +15,7 @@ Copyright (C) 2022 University of Luxembourg
 
 import pandas as pd
 import regex as re
+from logparser.utils.evaluator import _print_trace_table
 
 
 def post_process_tokens(tokens, punc):
@@ -61,7 +62,7 @@ def calculate_similarity(template1, template2):
     return intersection / union
 
 
-def calculate_parsing_accuracy(groundtruth_df, parsedresult_df, filter_templates=None):
+def calculate_parsing_accuracy(groundtruth_df, parsedresult_df, filter_templates=None, trace=False, trace_result="all", trace_groupby="none"):
 
     # parsedresult_df = pd.read_csv(parsedresult)
     # groundtruth_df = pd.read_csv(groundtruth)
@@ -72,6 +73,28 @@ def calculate_parsing_accuracy(groundtruth_df, parsedresult_df, filter_templates
     total_messages = len(parsedresult_df[['Content']])
 
     PA = float(correctly_parsed_messages) / total_messages
+    if trace_result not in ("all", "pass", "fail"):
+        raise ValueError("trace_result must be 'all', 'pass', or 'fail'")
+    if trace_groupby not in ("none", "gt"):
+        raise ValueError("trace_groupby must be 'none' or 'gt'")
+    if trace:
+        comparison = parsedresult_df[['EventTemplate']].eq(groundtruth_df[['EventTemplate']])['EventTemplate']
+        comparison_rows = [(row_number, index, is_correct, groundtruth_df['EventTemplate'].get(index, '<missing row>'), parsedresult_df['EventTemplate'].get(index, '<missing row>'), parsedresult_df['EventId'].get(index, '<missing EventId>') if 'EventId' in parsedresult_df.columns else '<missing EventId>') for row_number, (index, is_correct) in enumerate(comparison.items(), start=1)]
+        if trace_groupby == "gt":
+            comparison_rows.sort(key=lambda row: row[3])
+        trace_rows = []
+        for row_number, index, is_correct, ground_template, parsed_template, parsed_template_id in comparison_rows:
+            result_matches_filter = trace_result == "all" or (trace_result == "pass" and is_correct) or (trace_result == "fail" and not is_correct)
+            if result_matches_filter:
+                trace_rows.append([row_number, ground_template, f"{parsed_template} [{parsed_template_id}:{index}]", "PASS" if is_correct else "FAIL"])
+        print("\n========== PA calculation trace ==========")
+        print(f"Total parsed-result rows used as denominator: {total_messages}")
+        print("Templates are compared by pandas index; LineId is not used here.")
+        print("\nRow-by-row exact-template checks:")
+        _print_trace_table(["#", "Ground-truth log template", "Identified log template [tid:rlindex]", "Result"], trace_rows, column_widths=[len(str(len(comparison))), 120, 120, 6])
+        print(f"Summary: failed rows = {int((~comparison).sum())} / {len(comparison)}")
+        print("\n========== Final calculation ==========")
+        print(f"PA = correctly_parsed_messages / total_messages = {correctly_parsed_messages} / {total_messages} = {PA:.6f}")
 
     # similarities = []
     # for index in range(len(groundtruth_df)):

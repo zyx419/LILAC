@@ -19,9 +19,10 @@ import os
 import pandas as pd
 from evaluation.utils.common import is_abstract
 from tqdm import tqdm
+from logparser.utils.evaluator import _print_trace_table
 
 
-def evaluate_template_level(dataset, df_groundtruth, df_parsedresult, filter_templates=None):
+def evaluate_template_level(dataset, df_groundtruth, df_parsedresult, filter_templates=None, trace=False, trace_result="all"):
     """
     Conduct the template-level analysis using 4-type classifications
 
@@ -47,8 +48,15 @@ def evaluate_template_level(dataset, df_groundtruth, df_parsedresult, filter_tem
 
     df_combined = pd.concat([series_groundtruth, series_parsedlog], axis=1, keys=['groundtruth', 'parsedlog'])
     grouped_df = df_combined.groupby('parsedlog')
-    
-    for identified_template, group in tqdm(grouped_df):
+    if trace_result not in ("all", "pass", "fail"):
+        raise ValueError("trace_result must be 'all', 'pass', or 'fail'")
+    trace_rows = []
+    if trace:
+        print("\n========== FTA calculation trace ==========")
+        print(f"Identified log templates: {len(grouped_df)}")
+        print(f"Ground-truth log templates: {len(series_groundtruth_valuecounts)}")
+        print("Rows are paired by pandas index; LineId is not used here.")
+    for group_number, (identified_template, group) in enumerate(tqdm(grouped_df, disable=trace), start=1):
     # for identified_template in tqdm(series_parsedlog_valuecounts.index):
         # Get the log_message_ids corresponding to the identified template from the tool-generated structured file
         # log_message_ids = parsedresult_df.loc[parsedresult_df['EventTemplate'] == identified_template, 'LineId']
@@ -65,6 +73,15 @@ def evaluate_template_level(dataset, df_groundtruth, df_parsedresult, filter_tem
         if corr_oracle_templates == {identified_template}:
             if (filter_templates is None) or (identified_template in filter_templates):
                 correct_parsing_templates += 1
+                result = "PASS"
+            else:
+                result = "EXCLUDED"
+        else:
+            result = "FAIL"
+        result_matches_filter = trace_result == "all" or (trace_result == "pass" and result == "PASS") or (trace_result == "fail" and result != "PASS")
+        if trace and result_matches_filter:
+            ground_template_items = [f"{index}: {template!r} ({count})" for index, (template, count) in enumerate(group['groundtruth'].value_counts().items(), start=1)]
+            trace_rows.append([group_number, "\n".join(ground_template_items), f"{identified_template} ({len(group)}:[{','.join(str(index) for index in group.index.tolist()[:10])}])", result])
         # else:
             # print(corr_oracle_templates, set([identified_template]))
 
@@ -77,6 +94,17 @@ def evaluate_template_level(dataset, df_groundtruth, df_parsedresult, filter_tem
     FTA = 0.0
     if PTA != 0 or RTA != 0:
         FTA = 2 * (PTA * RTA) / (PTA + RTA)
+    if trace:
+        print("\nParsed-template checks:")
+        _print_trace_table(["#", "Ground-truth log template(s)", "Identified log template : (rows:indexes)", "Result"], trace_rows, column_widths=[len(str(len(grouped_df))), 120, 120, 8])
+        print(f"Summary: incorrectly identified log templates = {len(grouped_df) - correct_parsing_templates} / {len(grouped_df)}")
+        print(f"Summary: correctly identified log templates = {correct_parsing_templates} / {len(series_groundtruth_valuecounts)} (ground-truth), {correct_parsing_templates} / {len(grouped_df)} (identified)")
+        pta_denominator = len(filter_identify_templates) if filter_templates is not None else len(grouped_df)
+        rta_denominator = len(filter_templates) if filter_templates is not None else len(series_groundtruth_valuecounts)
+        print("\n========== Final calculation ==========")
+        print(f"PTA = correctly_identified_log_templates / identified_log_templates = {correct_parsing_templates} / {pta_denominator} = {PTA:.6f}")
+        print(f"RTA = correctly_identified_log_templates / ground-truth_log_templates = {correct_parsing_templates} / {rta_denominator} = {RTA:.6f}")
+        print(f"FTA = 2 * PTA * RTA / (PTA + RTA) = {FTA:.6f}")
     print('PTA: {:.4f}, RTA: {:.4f} FTA: {:.4f}'.format(PTA, RTA, FTA))
     t1 = len(grouped_df) if filter_templates is None else len(filter_identify_templates)
     t2 = len(series_groundtruth_valuecounts) if filter_templates is None else len(filter_templates)
