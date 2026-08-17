@@ -15,7 +15,7 @@ Copyright (C) 2022 University of Luxembourg
 
 import pandas as pd
 import regex as re
-from logparser.utils.evaluator import _print_trace_table
+from logparser.utils.evaluator import _print_trace_table, _write_trace_csv
 
 
 def post_process_tokens(tokens, punc):
@@ -62,7 +62,7 @@ def calculate_similarity(template1, template2):
     return intersection / union
 
 
-def calculate_parsing_accuracy(groundtruth_df, parsedresult_df, filter_templates=None, trace=False, trace_result="all", trace_groupby="none"):
+def calculate_parsing_accuracy(groundtruth_df, parsedresult_df, filter_templates=None, trace=False, trace_result="all", trace_groupby="none", trace_csv_path=None):
 
     # parsedresult_df = pd.read_csv(parsedresult)
     # groundtruth_df = pd.read_csv(groundtruth)
@@ -92,6 +92,7 @@ def calculate_parsing_accuracy(groundtruth_df, parsedresult_df, filter_templates
         print("Templates are compared by pandas index; LineId is not used here.")
         print("\nRow-by-row exact-template checks:")
         _print_trace_table(["#", "Ground-truth log template", "Identified log template [tid:rlindex]", "Result"], trace_rows, column_widths=[len(str(len(comparison))), 120, 120, 6])
+        _write_trace_csv(["#", "Ground-truth log template", "Identified log template [tid:rlindex]", "Result"], trace_rows, trace_csv_path, {"Correctly parsed messages": correctly_parsed_messages, "Total messages": total_messages, "PA": PA})
         print(f"Summary: failed rows = {int((~comparison).sum())} / {len(comparison)}")
         print("\n========== Final calculation ==========")
         print(f"PA = correctly_parsed_messages / total_messages = {correctly_parsed_messages} / {total_messages} = {PA:.6f}")

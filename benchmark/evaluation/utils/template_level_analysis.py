@@ -19,10 +19,10 @@ import os
 import pandas as pd
 from evaluation.utils.common import is_abstract
 from tqdm import tqdm
-from logparser.utils.evaluator import _print_trace_table
+from logparser.utils.evaluator import _print_trace_table, _write_trace_csv
 
 
-def evaluate_template_level(dataset, df_groundtruth, df_parsedresult, filter_templates=None, trace=False, trace_result="all"):
+def evaluate_template_level(dataset, df_groundtruth, df_parsedresult, filter_templates=None, trace=False, trace_result="all", trace_csv_path=None):
     """
     Conduct the template-level analysis using 4-type classifications
 
@@ -101,6 +101,7 @@ def evaluate_template_level(dataset, df_groundtruth, df_parsedresult, filter_tem
         print(f"Summary: correctly identified log templates = {correct_parsing_templates} / {len(series_groundtruth_valuecounts)} (ground-truth), {correct_parsing_templates} / {len(grouped_df)} (identified)")
         pta_denominator = len(filter_identify_templates) if filter_templates is not None else len(grouped_df)
         rta_denominator = len(filter_templates) if filter_templates is not None else len(series_groundtruth_valuecounts)
+        _write_trace_csv(["#", "Ground-truth log template(s)", "Identified log template : (rows:indexes)", "Result"], trace_rows, trace_csv_path, {"Correctly identified templates": correct_parsing_templates, "Identified template groups": pta_denominator, "Ground-truth template groups": rta_denominator, "PTA": PTA, "RTA": RTA, "FTA": FTA})
         print("\n========== Final calculation ==========")
         print(f"PTA = correctly_identified_log_templates / identified_log_templates = {correct_parsing_templates} / {pta_denominator} = {PTA:.6f}")
         print(f"RTA = correctly_identified_log_templates / ground-truth_log_templates = {correct_parsing_templates} / {rta_denominator} = {RTA:.6f}")

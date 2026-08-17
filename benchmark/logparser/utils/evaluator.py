@@ -4,6 +4,8 @@ Author      : LogPAI team
 License     : MIT
 """
 
+import csv
+import os
 import sys
 import textwrap
 import pandas as pd
@@ -13,6 +15,26 @@ try:
 except ImportError as e:
     from scipy.special import comb
 from tqdm import tqdm
+
+
+def _write_trace_csv(headers, rows, csv_path, summary=None):
+    if csv_path is None:
+        return
+    csv_dir = os.path.dirname(csv_path)
+    if csv_dir:
+        os.makedirs(csv_dir, exist_ok=True)
+    summary = summary or {}
+    summary_headers = list(summary.keys())
+    summary_values = list(summary.values())
+    string_rows = [[str(value) for value in row] for row in rows]
+    if not string_rows:
+        string_rows = [[''] * len(headers)]
+    with open(csv_path, 'w', newline='', encoding='utf-8-sig') as csv_file:
+        writer = csv.writer(csv_file)
+        writer.writerow(headers + summary_headers)
+        for row in string_rows:
+            writer.writerow(row + summary_values)
+    print(f"Trace CSV saved to: {csv_path}")
 
 
 def _print_trace_table(headers, rows, column_widths=None):
@@ -43,8 +65,7 @@ def _print_trace_table(headers, rows, column_widths=None):
         for line_number in range(row_height):
             print(format_row([cell_lines[line_number] if line_number < len(cell_lines) else "" for cell_lines in wrapped_cells]))
 
-
-def evaluate(df_groundtruth, df_parsedlog, filter_templates=None, trace=False, trace_result="all"):
+def evaluate(df_groundtruth, df_parsedlog, filter_templates=None, trace=False, trace_result="all", trace_csv_path=None):
     """ Evaluation function to org_benchmark log parsing accuracy
     
     Arguments
@@ -65,11 +86,11 @@ def evaluate(df_groundtruth, df_parsedlog, filter_templates=None, trace=False, t
     null_logids = df_groundtruth[~df_groundtruth['EventTemplate'].isnull()].index
     df_groundtruth = df_groundtruth.loc[null_logids]
     df_parsedlog = df_parsedlog.loc[null_logids]
-    (GA, FGA) = get_accuracy(df_groundtruth['EventTemplate'], df_parsedlog['EventTemplate'], filter_templates, trace=trace, trace_result=trace_result)
+    (GA, FGA) = get_accuracy(df_groundtruth['EventTemplate'], df_parsedlog['EventTemplate'], filter_templates, trace=trace, trace_result=trace_result, trace_csv_path=trace_csv_path)
     print('Grouping_Accuracy (GA): %.4f, FGA: %.4f,'%(GA, FGA))
     return GA, FGA
 
-def get_accuracy(series_groundtruth, series_parsedlog, filter_templates=None, trace=False, trace_result="all"):
+def get_accuracy(series_groundtruth, series_parsedlog, filter_templates=None, trace=False, trace_result="all", trace_csv_path=None):
     """ Compute accuracy metrics between log parsing results and ground truth
     
     Arguments
@@ -158,6 +179,7 @@ def get_accuracy(series_groundtruth, series_parsedlog, filter_templates=None, tr
         ga_denominator = len(series_groundtruth[series_groundtruth.isin(filter_templates)]) if filter_templates is not None else len(series_groundtruth)
         pga_denominator = len(filter_identify_templates) if filter_templates is not None else len(series_parsedlog_valuecounts)
         rga_denominator = len(filter_templates) if filter_templates is not None else len(series_groundtruth_valuecounts)
+        _write_trace_csv(["#", "Ground-truth log template", "Identified log template(s) : (rows:indexes)", "Result"], trace_rows, trace_csv_path, {"Accurate events": accurate_events, "Total rows": ga_denominator, "Correct grouping templates": accurate_templates, "Identified template groups": pga_denominator, "Ground-truth template groups": rga_denominator, "GA": GA, "PGA": PGA, "RGA": RGA, "FGA": FGA})
         print("\n========== Final calculation ==========")
         print(f"GA  = accurate_events / log_rows = {accurate_events} / {ga_denominator} = {GA:.6f}")
         print(f"PGA = correctly_grouped_log_templates / identified_log_template_groups = {accurate_templates} / {pga_denominator} = {PGA:.6f}")

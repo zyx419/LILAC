@@ -23,6 +23,7 @@ import pandas as pd
 
 
 BENCHMARK_DIR = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+REPO_ROOT = os.path.dirname(BENCHMARK_DIR)
 if BENCHMARK_DIR not in sys.path:
     sys.path.insert(0, BENCHMARK_DIR)
 
@@ -47,6 +48,11 @@ def is_file_empty(file_path):
     with open(file_path, 'r') as file:
         content = file.read()
         return len(content) == 0
+
+
+def get_trace_csv_path(parsedresult_path, metric, result):
+    parsedresult_name = os.path.splitext(os.path.basename(parsedresult_path))[0]
+    return os.path.join(REPO_ROOT, '{}_{}_{}_trace.csv'.format(parsedresult_name, metric, result))
 
 
 def evaluator(dataset, groundtruth_path, parsedresult_path, result_file, otc=False, complex=False, frequent=False, metric="all", result="all", groupby="none", lstm=False):
@@ -126,7 +132,7 @@ def evaluator(dataset, groundtruth_path, parsedresult_path, result_file, otc=Fal
     if metric in ('all', 'ga_fga'):
         print('Start compute grouping accuracy')
         start_time = time.time()
-        GA, FGA = evaluate(groundtruth, parsedresult, filter_templates, trace=True, trace_result=result)
+        GA, FGA = evaluate(groundtruth, parsedresult, filter_templates, trace=True, trace_result=result, trace_csv_path=get_trace_csv_path(parsedresult_path, 'ga_fga', result))
         GA_end_time = time.time() - start_time
         print('Grouping Accuracy calculation done. [Time taken: {:.3f}]'.format(GA_end_time))
 
@@ -136,7 +142,7 @@ def evaluator(dataset, groundtruth_path, parsedresult_path, result_file, otc=Fal
             PA = calculate_parsing_accuracy_lstm(groundtruth, parsedresult, filter_templates)
             print('Finish calculate_parsing_accuracy_lstm')
         else:
-            PA = calculate_parsing_accuracy(groundtruth, parsedresult, filter_templates, trace=True, trace_result=result, trace_groupby=groupby)
+            PA = calculate_parsing_accuracy(groundtruth, parsedresult, filter_templates, trace=True, trace_result=result, trace_groupby=groupby, trace_csv_path=get_trace_csv_path(parsedresult_path, 'pa', result))
         PA_end_time = time.time() - start_time
         print('Parsing Accuracy calculation done. [Time taken: {:.3f}]'.format(PA_end_time))
 
@@ -145,7 +151,7 @@ def evaluator(dataset, groundtruth_path, parsedresult_path, result_file, otc=Fal
         if lstm is True:
             tool_templates, ground_templates, FTA, PTA, RTA = evaluate_template_level_lstm(dataset, groundtruth, parsedresult, filter_templates)
         else:
-            tool_templates, ground_templates, FTA, PTA, RTA = evaluate_template_level(dataset, groundtruth, parsedresult, filter_templates, trace=True, trace_result=result)
+            tool_templates, ground_templates, FTA, PTA, RTA = evaluate_template_level(dataset, groundtruth, parsedresult, filter_templates, trace=True, trace_result=result, trace_csv_path=get_trace_csv_path(parsedresult_path, 'fta', result))
         TA_end_time = time.time() - start_time
         print('Template-level accuracy calculation done. [Time taken: {:.3f}]'.format(TA_end_time))
 
