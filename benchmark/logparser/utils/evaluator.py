@@ -5,7 +5,9 @@ License     : MIT
 """
 
 import csv
+import difflib
 import os
+import re
 import sys
 import textwrap
 import pandas as pd
@@ -37,7 +39,57 @@ def _write_trace_csv(headers, rows, csv_path, summary=None):
     print(f"Trace CSV saved to: {csv_path}")
 
 
-def _print_trace_table(headers, rows, column_widths=None):
+def _clear_trace_metadata(mask, value):
+    offset = 0
+    for line in value.split('\n'):
+        if re.fullmatch(r"\.\.\. \+\d+ more", line):
+            mask[offset:offset + len(line)] = [False] * len(line)
+            offset += len(line) + 1
+            continue
+        prefix = re.match(r"^\d+: ", line)
+        if prefix is not None:
+            mask[offset:offset + prefix.end()] = [False] * prefix.end()
+            if prefix.end() < len(line) and line[prefix.end()] in "'\"":
+                mask[offset + prefix.end()] = False
+        suffix = re.search(r" (?:\(\d+:\[[\d,]*\]\)|\(\d+\)|\[[^\]]+:-?\d+\])$", line)
+        if suffix is not None:
+            mask[offset + suffix.start():offset + suffix.end()] = [False] * (suffix.end() - suffix.start())
+            quote_index = suffix.start() - 1
+            if prefix is not None and quote_index >= 0 and line[quote_index] in "'\"":
+                mask[offset + quote_index] = False
+        offset += len(line) + 1
+
+
+def _trace_diff_masks(left, right):
+    left_mask = [False] * len(left)
+    right_mask = [False] * len(right)
+    matcher = difflib.SequenceMatcher(None, left, right, autojunk=False)
+    for tag, left_start, left_end, right_start, right_end in matcher.get_opcodes():
+        if tag != 'equal':
+            left_mask[left_start:left_end] = [True] * (left_end - left_start)
+            right_mask[right_start:right_end] = [True] * (right_end - right_start)
+    _clear_trace_metadata(left_mask, left)
+    _clear_trace_metadata(right_mask, right)
+    return left_mask, right_mask
+
+
+def _color_trace_text(value, mask):
+    if mask is None or not any(mask):
+        return value
+    parts = []
+    start = 0
+    while start < len(value):
+        changed = mask[start]
+        end = start + 1
+        while end < len(value) and mask[end] == changed:
+            end += 1
+        text = value[start:end]
+        parts.append('\033[31m{}\033[0m'.format(text) if changed else text)
+        start = end
+    return ''.join(parts)
+
+
+def _print_trace_table(headers, rows, column_widths=None, diff_columns=(1, 2)):
     """Print a dependency-free, column-aligned trace table."""
     string_rows = [[str(value) for value in row] for row in rows]
     if column_widths is None:
@@ -48,19 +100,36 @@ def _print_trace_table(headers, rows, column_widths=None):
     else:
         widths = [max(len(header), column_widths[index]) for index, header in enumerate(headers)]
 
-    def format_row(row):
-        return " | ".join(value.ljust(widths[index]) for index, value in enumerate(row))
+    def visible_length(value):
+        return len(re.sub(r'\033\[[0-9;]*m', '', value))
 
-    def wrap_cell(value, width):
+    def format_row(row):
+        return " | ".join(value + ' ' * max(0, widths[index] - visible_length(value)) for index, value in enumerate(row))
+
+    def wrap_cell(value, width, mask=None):
         lines = []
+        offset = 0
         for paragraph in value.split("\n"):
-            lines.extend(textwrap.wrap(paragraph, width=width, break_long_words=True, break_on_hyphens=False) or [""])
+            wrapped_lines = textwrap.wrap(paragraph, width=width, break_long_words=True, break_on_hyphens=False) or [""]
+            cursor = 0
+            for wrapped_line in wrapped_lines:
+                line_start = paragraph.find(wrapped_line, cursor)
+                if line_start < 0:
+                    line_start = cursor
+                line_end = line_start + len(wrapped_line)
+                line_mask = mask[offset + line_start:offset + line_end] if mask is not None else None
+                lines.append(_color_trace_text(wrapped_line, line_mask))
+                cursor = line_end
+            offset += len(paragraph) + 1
         return lines
 
     print(format_row(headers))
     print("-+-".join("-" * width for width in widths))
     for row in string_rows:
-        wrapped_cells = [wrap_cell(value, widths[index]) for index, value in enumerate(row)]
+        masks = [None] * len(row)
+        if diff_columns is not None and len(diff_columns) == 2 and max(diff_columns) < len(row) and row[diff_columns[0]] != row[diff_columns[1]]:
+            masks[diff_columns[0]], masks[diff_columns[1]] = _trace_diff_masks(row[diff_columns[0]], row[diff_columns[1]])
+        wrapped_cells = [wrap_cell(value, widths[index], masks[index]) for index, value in enumerate(row)]
         row_height = max(len(cell_lines) for cell_lines in wrapped_cells)
         for line_number in range(row_height):
             print(format_row([cell_lines[line_number] if line_number < len(cell_lines) else "" for cell_lines in wrapped_cells]))
