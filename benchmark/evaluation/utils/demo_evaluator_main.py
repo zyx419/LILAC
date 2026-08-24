@@ -55,7 +55,7 @@ def get_trace_csv_path(parsedresult_path, metric, result):
     return os.path.join(REPO_ROOT, '{}_{}_{}_trace.csv'.format(parsedresult_name, metric, result))
 
 
-def evaluator(dataset, groundtruth_path, parsedresult_path, result_file, otc=False, complex=False, frequent=False, metric="all", result="all", groupby="none", lstm=False):
+def evaluator(dataset, groundtruth_path, parsedresult_path, result_file, otc=False, complex=False, frequent=False, metric="all", result="all", groupby="none", lstm=False, table_width=None):
     """Run the LILAC evaluator on two existing structured CSV files and print calculation traces."""
 
     print('\n=== Evaluation on %s ===' % dataset)
@@ -132,7 +132,7 @@ def evaluator(dataset, groundtruth_path, parsedresult_path, result_file, otc=Fal
     if metric in ('all', 'ga_fga'):
         print('Start compute grouping accuracy')
         start_time = time.time()
-        GA, FGA = evaluate(groundtruth, parsedresult, filter_templates, trace=True, trace_result=result, trace_csv_path=get_trace_csv_path(parsedresult_path, 'ga_fga', result))
+        GA, FGA = evaluate(groundtruth, parsedresult, filter_templates, trace=True, trace_result=result, trace_csv_path=get_trace_csv_path(parsedresult_path, 'ga_fga', result), trace_table_width=table_width)
         GA_end_time = time.time() - start_time
         print('Grouping Accuracy calculation done. [Time taken: {:.3f}]'.format(GA_end_time))
 
@@ -142,7 +142,7 @@ def evaluator(dataset, groundtruth_path, parsedresult_path, result_file, otc=Fal
             PA = calculate_parsing_accuracy_lstm(groundtruth, parsedresult, filter_templates)
             print('Finish calculate_parsing_accuracy_lstm')
         else:
-            PA = calculate_parsing_accuracy(groundtruth, parsedresult, filter_templates, trace=True, trace_result=result, trace_groupby=groupby, trace_csv_path=get_trace_csv_path(parsedresult_path, 'pa', result))
+            PA = calculate_parsing_accuracy(groundtruth, parsedresult, filter_templates, trace=True, trace_result=result, trace_groupby=groupby, trace_csv_path=get_trace_csv_path(parsedresult_path, 'pa', result), trace_table_width=table_width)
         PA_end_time = time.time() - start_time
         print('Parsing Accuracy calculation done. [Time taken: {:.3f}]'.format(PA_end_time))
 
@@ -151,7 +151,7 @@ def evaluator(dataset, groundtruth_path, parsedresult_path, result_file, otc=Fal
         if lstm is True:
             tool_templates, ground_templates, FTA, PTA, RTA = evaluate_template_level_lstm(dataset, groundtruth, parsedresult, filter_templates)
         else:
-            tool_templates, ground_templates, FTA, PTA, RTA = evaluate_template_level(dataset, groundtruth, parsedresult, filter_templates, trace=True, trace_result=result, trace_csv_path=get_trace_csv_path(parsedresult_path, 'fta', result))
+            tool_templates, ground_templates, FTA, PTA, RTA = evaluate_template_level(dataset, groundtruth, parsedresult, filter_templates, trace=True, trace_result=result, trace_csv_path=get_trace_csv_path(parsedresult_path, 'fta', result), trace_table_width=table_width)
         TA_end_time = time.time() - start_time
         print('Template-level accuracy calculation done. [Time taken: {:.3f}]'.format(TA_end_time))
 
@@ -178,7 +178,8 @@ if __name__ == '__main__':
     parser.add_argument('--metric', choices=['all', 'ga_fga', 'pa', 'fta'], default='all', help='Metric group to calculate and print (default: all)')
     parser.add_argument('--result', choices=['all', 'pass', 'fail'], default='all', help='Result rows/groups to print: all, passing only, or all non-passing results (default: all)')
     parser.add_argument('--groupby', choices=['none', 'gt'], default='none', help='PA table ordering: original row order or group rows by ground-truth template (default: none)')
+    parser.add_argument('--table-width', type=int, default=None, help='Maximum total console table width; columns 2 and 3 are calculated equally (default: current 120/120 widths)')
     args = parser.parse_args()
     summary_dir = os.path.dirname(args.parsedresult) or '.'
     result_file = prepare_results(summary_dir, otc=False, complex=False, frequent=False)
-    evaluator('trace', args.groundtruth, args.parsedresult, result_file, metric=args.metric, result=args.result, groupby=args.groupby)
+    evaluator('trace', args.groundtruth, args.parsedresult, result_file, metric=args.metric, result=args.result, groupby=args.groupby, table_width=args.table_width)

@@ -22,7 +22,7 @@ from tqdm import tqdm
 from logparser.utils.evaluator import _print_trace_table, _write_trace_csv
 
 
-def evaluate_template_level(dataset, df_groundtruth, df_parsedresult, filter_templates=None, trace=False, trace_result="all", trace_csv_path=None):
+def evaluate_template_level(dataset, df_groundtruth, df_parsedresult, filter_templates=None, trace=False, trace_result="all", trace_csv_path=None, trace_table_width=None):
     """
     Conduct the template-level analysis using 4-type classifications
 
@@ -96,7 +96,7 @@ def evaluate_template_level(dataset, df_groundtruth, df_parsedresult, filter_tem
         FTA = 2 * (PTA * RTA) / (PTA + RTA)
     if trace:
         print("\nParsed-template checks:")
-        _print_trace_table(["#", "Ground-truth log template(s)", "Identified log template : (rows:indexes)", "Result"], trace_rows, column_widths=[len(str(len(grouped_df))), 120, 120, 8])
+        _print_trace_table(["#", "Ground-truth log template(s)", "Identified log template : (rows:indexes)", "Result"], trace_rows, column_widths=[len(str(len(grouped_df))), 120, 120, 8], total_width=trace_table_width)
         print(f"Summary: incorrectly identified log templates = {len(grouped_df) - correct_parsing_templates} / {len(grouped_df)}")
         print(f"Summary: correctly identified log templates = {correct_parsing_templates} / {len(series_groundtruth_valuecounts)} (ground-truth), {correct_parsing_templates} / {len(grouped_df)} (identified)")
         pta_denominator = len(filter_identify_templates) if filter_templates is not None else len(grouped_df)

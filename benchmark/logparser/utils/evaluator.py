@@ -89,7 +89,7 @@ def _color_trace_text(value, mask):
     return ''.join(parts)
 
 
-def _print_trace_table(headers, rows, column_widths=None, diff_columns=(1, 2)):
+def _print_trace_table(headers, rows, column_widths=None, diff_columns=(1, 2), total_width=None):
     """Print a dependency-free, column-aligned trace table."""
     string_rows = [[str(value) for value in row] for row in rows]
     if column_widths is None:
@@ -99,6 +99,18 @@ def _print_trace_table(headers, rows, column_widths=None, diff_columns=(1, 2)):
                 widths[index] = max(widths[index], len(value))
     else:
         widths = [max(len(header), column_widths[index]) for index, header in enumerate(headers)]
+    if total_width is not None:
+        if len(widths) != 4:
+            raise ValueError("total_width requires a four-column trace table")
+        separator_width = 3 * (len(widths) - 1)
+        available_width = total_width - widths[0] - widths[3] - separator_width
+        template_width = available_width // 2
+        minimum_template_width = max(len(headers[1]), len(headers[2]))
+        if template_width < minimum_template_width:
+            minimum_total_width = widths[0] + widths[3] + separator_width + 2 * minimum_template_width
+            raise ValueError("table_width must be at least {} for this table".format(minimum_total_width))
+        widths[1] = template_width
+        widths[2] = template_width
 
     def visible_length(value):
         return len(re.sub(r'\033\[[0-9;]*m', '', value))
@@ -134,7 +146,7 @@ def _print_trace_table(headers, rows, column_widths=None, diff_columns=(1, 2)):
         for line_number in range(row_height):
             print(format_row([cell_lines[line_number] if line_number < len(cell_lines) else "" for cell_lines in wrapped_cells]))
 
-def evaluate(df_groundtruth, df_parsedlog, filter_templates=None, trace=False, trace_result="all", trace_csv_path=None):
+def evaluate(df_groundtruth, df_parsedlog, filter_templates=None, trace=False, trace_result="all", trace_csv_path=None, trace_table_width=None):
     """ Evaluation function to org_benchmark log parsing accuracy
     
     Arguments
@@ -155,11 +167,11 @@ def evaluate(df_groundtruth, df_parsedlog, filter_templates=None, trace=False, t
     null_logids = df_groundtruth[~df_groundtruth['EventTemplate'].isnull()].index
     df_groundtruth = df_groundtruth.loc[null_logids]
     df_parsedlog = df_parsedlog.loc[null_logids]
-    (GA, FGA) = get_accuracy(df_groundtruth['EventTemplate'], df_parsedlog['EventTemplate'], filter_templates, trace=trace, trace_result=trace_result, trace_csv_path=trace_csv_path)
+    (GA, FGA) = get_accuracy(df_groundtruth['EventTemplate'], df_parsedlog['EventTemplate'], filter_templates, trace=trace, trace_result=trace_result, trace_csv_path=trace_csv_path, trace_table_width=trace_table_width)
     print('Grouping_Accuracy (GA): %.4f, FGA: %.4f,'%(GA, FGA))
     return GA, FGA
 
-def get_accuracy(series_groundtruth, series_parsedlog, filter_templates=None, trace=False, trace_result="all", trace_csv_path=None):
+def get_accuracy(series_groundtruth, series_parsedlog, filter_templates=None, trace=False, trace_result="all", trace_csv_path=None, trace_table_width=None):
     """ Compute accuracy metrics between log parsing results and ground truth
     
     Arguments
@@ -225,7 +237,7 @@ def get_accuracy(series_groundtruth, series_parsedlog, filter_templates=None, tr
             trace_rows.append([group_number, f"{ground_truthId} ({len(group)})", f"{parsed_templates} ({len(group)}:[{','.join(str(index) for index in group.index.tolist()[:10])}])", result])
     if trace:
         print("\nGroup-by-group checks:")
-        _print_trace_table(["#", "Ground-truth log template", "Identified log template(s) : (rows:indexes)", "Result"], trace_rows, column_widths=[len(str(len(grouped_df))), 120, 120, 8])
+        _print_trace_table(["#", "Ground-truth log template", "Identified log template(s) : (rows:indexes)", "Result"], trace_rows, column_widths=[len(str(len(grouped_df))), 120, 120, 8], total_width=trace_table_width)
         print(f"Summary: failed rows = {len(series_groundtruth) - accurate_events} / {len(series_groundtruth)}")
         print(f"Summary: correctly grouped log templates = {accurate_templates} / {len(series_groundtruth_valuecounts)} (ground-truth), {accurate_templates} / {len(series_parsedlog_valuecounts)} (identified)")
     # print("filter templates: ", len(filter_templates))

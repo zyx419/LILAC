@@ -62,7 +62,7 @@ def calculate_similarity(template1, template2):
     return intersection / union
 
 
-def calculate_parsing_accuracy(groundtruth_df, parsedresult_df, filter_templates=None, trace=False, trace_result="all", trace_groupby="none", trace_csv_path=None):
+def calculate_parsing_accuracy(groundtruth_df, parsedresult_df, filter_templates=None, trace=False, trace_result="all", trace_groupby="none", trace_csv_path=None, trace_table_width=None):
 
     # parsedresult_df = pd.read_csv(parsedresult)
     # groundtruth_df = pd.read_csv(groundtruth)
@@ -91,7 +91,7 @@ def calculate_parsing_accuracy(groundtruth_df, parsedresult_df, filter_templates
         print(f"Total parsed-result rows used as denominator: {total_messages}")
         print("Templates are compared by pandas index; LineId is not used here.")
         print("\nRow-by-row exact-template checks:")
-        _print_trace_table(["#", "Ground-truth log template", "Identified log template [tid:rlindex]", "Result"], trace_rows, column_widths=[len(str(len(comparison))), 120, 120, 6])
+        _print_trace_table(["#", "Ground-truth log template", "Identified log template [tid:rlindex]", "Result"], trace_rows, column_widths=[len(str(len(comparison))), 120, 120, 6], total_width=trace_table_width)
         _write_trace_csv(["#", "Ground-truth log template", "Identified log template [tid:rlindex]", "Result"], trace_rows, trace_csv_path, {"Correctly parsed messages": correctly_parsed_messages, "Total messages": total_messages, "PA": PA})
         print(f"Summary: failed rows = {int((~comparison).sum())} / {len(comparison)}")
         print("\n========== Final calculation ==========")
